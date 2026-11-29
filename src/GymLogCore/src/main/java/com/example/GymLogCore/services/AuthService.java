@@ -46,9 +46,7 @@ public class AuthService {
 
         userRepository.save(user);
 
-        String jwtToken = jwtService.generateToken(user);
-
-        return new AuthResponse(jwtToken);
+        return createAuthResponse(user);
     }
 
     /*
@@ -67,8 +65,16 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
 
-        String jwtToken = jwtService.generateToken(user);
+        return createAuthResponse(user);
+    }
 
-        return new AuthResponse(jwtToken);
+    private AuthResponse createAuthResponse(User user) {
+        String jwtToken = jwtService.generateToken(user);
+        AuthResponse.UserInfo userInfo = new AuthResponse.UserInfo(
+                user.getId(),
+                user.getDisplayName(),
+                user.getEmail()
+        );
+        return new AuthResponse(jwtToken, userInfo);
     }
 }

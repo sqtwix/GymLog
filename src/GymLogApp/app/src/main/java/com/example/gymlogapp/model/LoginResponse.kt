@@ -10,7 +10,7 @@ data class LoginResponse(
 
 @Serializable
 data class UserResponse(
-    val id: Int,
+    val id: Long,
     val username: String,
     val email: String
 )

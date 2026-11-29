@@ -17,11 +17,23 @@ class Preferences(context: Context) : TokenStore {
     }
 
     override fun clearToken() {
-        prefs.edit().remove(KEY_TOKEN).apply()
+        prefs.edit()
+            .remove(KEY_TOKEN)
+            .remove(KEY_USERNAME)
+            .apply()
+    }
+
+    override fun saveUsername(username: String) {
+        prefs.edit().putString(KEY_USERNAME, username).apply()
+    }
+
+    override fun getUsername(): String? {
+        return prefs.getString(KEY_USERNAME, null)
     }
 
     private companion object {
         const val PREFS_NAME = "gymlog_prefs"
         const val KEY_TOKEN = "jwt_token"
+        const val KEY_USERNAME = "username"
     }
 }

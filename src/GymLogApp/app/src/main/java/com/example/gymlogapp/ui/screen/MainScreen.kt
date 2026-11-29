@@ -69,7 +69,9 @@ fun MainScreen(
         }
     }
 
-    val username = stringResource(R.string.placeholder_user_name)
+    val username = authRepository.getUsername()
+        ?.takeIf { it.isNotBlank() }
+        ?: stringResource(R.string.placeholder_user_name)
 
     Column(
         modifier = Modifier
@@ -120,7 +122,7 @@ fun MainScreen(
             elevation = CardDefaults.cardElevation(8.dp)
         ) {
             DatePicker(
-                modifier = Modifier.heightIn(max = 420.dp),
+                modifier = Modifier.height(480.dp),
                 state = datePickerState,
                 showModeToggle = false,
                 colors = DatePickerDefaults.colors(

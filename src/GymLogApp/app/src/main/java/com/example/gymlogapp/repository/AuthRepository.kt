@@ -25,6 +25,10 @@ class AuthRepository(
 
         check(response.token.isNotBlank())
         tokenStore.saveToken(response.token)
+        tokenStore.saveUsername(
+            response.user?.username?.takeIf { it.isNotBlank() }
+                ?: email.substringBefore('@').ifBlank { email }
+        )
         return response
     }
 
@@ -36,8 +40,14 @@ class AuthRepository(
 
         check(response.token.isNotBlank())
         tokenStore.saveToken(response.token)
+        tokenStore.saveUsername(
+            response.user?.username?.takeIf { it.isNotBlank() }
+                ?: request.username
+        )
         return response
     }
+
+    fun getUsername(): String? = tokenStore.getUsername()
 
     fun logout() {
         tokenStore.clearToken()

@@ -36,7 +36,7 @@
     <string name="register_prompt">Нет аккаунта? Зарегистрироваться</string>
     <string name="login_prompt">Уже есть аккаунт? Войти</string>
 
-    <string name="placeholder_user_name">Иван</string>
+    <string name="placeholder_user_name">Пользователь</string>
     <string name="greeting">Привет, %1$s!</string>
     <string name="action_logout">Выйти</string>
     <string name="tab_calendar">Календарь</string>
