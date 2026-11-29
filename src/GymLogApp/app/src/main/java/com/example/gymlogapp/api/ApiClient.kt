@@ -12,7 +12,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
 object ApiClient {
-    private const val BASE_URL = "http://127.0.0.1:8081/"
+    private const val BASE_URL = "http://46.8.211.215:8081/"
 
     fun create(
         engine: HttpClientEngine = Android.create(),
