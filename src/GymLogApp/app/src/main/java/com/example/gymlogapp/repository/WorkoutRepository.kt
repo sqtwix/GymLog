@@ -1,7 +1,9 @@
 package com.example.gymlogapp.repository
 
 import com.example.gymlogapp.model.CreateTrainRequest
+import com.example.gymlogapp.model.WorkoutLocationOption
 import com.example.gymlogapp.model.TrainResponse
+import com.example.gymlogapp.model.WorkoutTypeOption
 import com.example.gymlogapp.utils.TokenStore
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -18,6 +20,14 @@ class WorkoutRepository(
     private val tokenStore: TokenStore
 ) {
     suspend fun getWorkouts(): List<TrainResponse> = client.get("api/workout") {
+        authorize()
+    }.body()
+
+    suspend fun getWorkoutTypes(): List<WorkoutTypeOption> = client.get("api/catalog/types") {
+        authorize()
+    }.body()
+
+    suspend fun getWorkoutLocations(): List<WorkoutLocationOption> = client.get("api/catalog/locations") {
         authorize()
     }.body()
 

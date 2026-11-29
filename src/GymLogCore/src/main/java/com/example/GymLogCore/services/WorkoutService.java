@@ -10,7 +10,9 @@ import com.example.GymLogCore.repository.UserRepository;
 import com.example.GymLogCore.repository.WorkoutRepository;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +44,9 @@ public class WorkoutService {
 
     @Transactional
     public Long createWorkout(CreateWorkoutRequest request, long userId){
+        validateWorkoutType(request.type_id());
+        validateDuration(request.durationInMinutes());
+
         Workout workout = new Workout();
         Type type = typeRepository.findById(request.type_id())
                 .orElseThrow(() -> new RuntimeException("Type not found"));
@@ -68,6 +73,9 @@ public class WorkoutService {
 
     @Transactional
     public Long updateWorkout(long workoutId, UpdateWorkoutRequest request, long userId) {
+        validateWorkoutType(request.type_id());
+        validateDuration(request.durationInMinutes());
+
         Workout existingWorkout = workoutRepository.findByIdAndUserId(workoutId, userId)
                 .orElseThrow(() -> new RuntimeException("Workout not found"));
 
@@ -108,6 +116,21 @@ public class WorkoutService {
                 w.getDate(),
                 w.getDurationMinutes()
         );
+    }
+
+    private void validateWorkoutType(Long typeId) {
+        if (typeId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Workout type is required");
+        }
+    }
+
+    private void validateDuration(int durationInMinutes) {
+        if (durationInMinutes < 5 || durationInMinutes > 400) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Workout duration must be between 5 and 400 minutes"
+            );
+        }
     }
 }
 

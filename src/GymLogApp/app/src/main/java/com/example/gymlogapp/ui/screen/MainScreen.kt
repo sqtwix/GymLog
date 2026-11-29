@@ -6,6 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,12 +20,16 @@ import com.example.gymlogapp.repository.AuthRepository
 import com.example.gymlogapp.repository.WorkoutRepository
 import com.example.gymlogapp.model.CreateTrainRequest
 import com.example.gymlogapp.model.TrainResponse
+import com.example.gymlogapp.model.WorkoutLocationOption
+import com.example.gymlogapp.model.WorkoutTypeOption
 import com.example.gymlogapp.utils.getErrorMessage
 import io.ktor.client.plugins.ClientRequestException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,6 +47,12 @@ fun MainScreen(
     var showDialog by remember { mutableStateOf(false) }
     var selectedDateStr by remember { mutableStateOf<String?>(null) }
     var currentTrain by remember { mutableStateOf<TrainResponse?>(null) }
+    var workoutTypes by remember { mutableStateOf<List<WorkoutTypeOption>>(emptyList()) }
+    var workoutLocations by remember { mutableStateOf<List<WorkoutLocationOption>>(emptyList()) }
+    var areCatalogsLoaded by remember { mutableStateOf(false) }
+    var isCatalogLoading by remember { mutableStateOf(false) }
+    var isSavingWorkout by remember { mutableStateOf(false) }
+    var catalogErrorMessage by remember { mutableStateOf("") }
 
     val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
 
@@ -66,6 +77,34 @@ fun MainScreen(
             Toast.makeText(context, getErrorMessage(context, e), Toast.LENGTH_LONG).show()
         } finally {
             isLoading = false
+        }
+    }
+
+    LaunchedEffect(showDialog, currentTrain, areCatalogsLoaded) {
+        if (showDialog && currentTrain == null && !areCatalogsLoaded) {
+            isCatalogLoading = true
+            catalogErrorMessage = ""
+            try {
+                workoutTypes = workoutRepository.getWorkoutTypes()
+                workoutLocations = workoutRepository.getWorkoutLocations()
+                areCatalogsLoaded = true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: ClientRequestException) {
+                if (e.response.status.value == 401 || e.response.status.value == 403) {
+                    authRepository.logout()
+                    navController.navigate("login") {
+                        popUpTo("main") { inclusive = true }
+                        launchSingleTop = true
+                    }
+                } else {
+                    catalogErrorMessage = getErrorMessage(context, e)
+                }
+            } catch (e: Exception) {
+                catalogErrorMessage = getErrorMessage(context, e)
+            } finally {
+                isCatalogLoading = false
+            }
         }
     }
 
@@ -173,49 +212,159 @@ fun MainScreen(
                     }
                 } else {
 
-                    var typeId by remember { mutableStateOf("") }
+                    var selectedType by remember(dateStr) { mutableStateOf<WorkoutTypeOption?>(null) }
+                    var selectedLocation by remember(dateStr) { mutableStateOf<WorkoutLocationOption?>(null) }
+                    var typeMenuExpanded by remember { mutableStateOf(false) }
+                    var locationMenuExpanded by remember { mutableStateOf(false) }
                     var durationStr by remember { mutableStateOf("") }
                     var description by remember { mutableStateOf("") }
+                    var attemptedSave by remember { mutableStateOf(false) }
+                    val duration = durationStr.toIntOrNull()
+                    val durationInvalid = duration == null || duration !in 5..400
 
-                    Column {
-                        OutlinedTextField(
-                            value = typeId,
-                            onValueChange = { typeId = it.filter(Char::isDigit) },
-                            label = { Text(stringResource(R.string.workout_type_label)) }
-                        )
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        if (isCatalogLoading) {
+                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                        }
+                        if (catalogErrorMessage.isNotEmpty()) {
+                            Text(
+                                text = catalogErrorMessage,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+
+                        ExposedDropdownMenuBox(
+                            expanded = typeMenuExpanded,
+                            onExpandedChange = { typeMenuExpanded = it }
+                        ) {
+                            OutlinedTextField(
+                                value = selectedType?.let { workoutTypeLabel(it.type) }.orEmpty(),
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text(stringResource(R.string.workout_type_label)) },
+                                placeholder = { Text(stringResource(R.string.workout_type_placeholder)) },
+                                trailingIcon = {
+                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = typeMenuExpanded)
+                                },
+                                modifier = Modifier
+                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                                    .fillMaxWidth(),
+                                isError = attemptedSave && selectedType == null
+                            )
+                            ExposedDropdownMenu(
+                                expanded = typeMenuExpanded,
+                                onDismissRequest = { typeMenuExpanded = false }
+                            ) {
+                                if (workoutTypes.isEmpty()) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.workout_types_empty)) },
+                                        onClick = {},
+                                        enabled = false
+                                    )
+                                } else {
+                                    workoutTypes.forEach { option ->
+                                        DropdownMenuItem(
+                                            text = { Text(workoutTypeLabel(option.type)) },
+                                            onClick = {
+                                                selectedType = option
+                                                typeMenuExpanded = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(Modifier.height(12.dp))
+
+                        ExposedDropdownMenuBox(
+                            expanded = locationMenuExpanded,
+                            onExpandedChange = { locationMenuExpanded = it }
+                        ) {
+                            OutlinedTextField(
+                                value = selectedLocation?.let { workoutLocationLabel(it.location) }
+                                    ?: stringResource(R.string.workout_location_unselected),
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text(stringResource(R.string.workout_location_label)) },
+                                trailingIcon = {
+                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = locationMenuExpanded)
+                                },
+                                modifier = Modifier
+                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                                    .fillMaxWidth()
+                            )
+                            ExposedDropdownMenu(
+                                expanded = locationMenuExpanded,
+                                onDismissRequest = { locationMenuExpanded = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.workout_location_unselected)) },
+                                    onClick = {
+                                        selectedLocation = null
+                                        locationMenuExpanded = false
+                                    }
+                                )
+                                workoutLocations.forEach { option ->
+                                    DropdownMenuItem(
+                                        text = { Text(workoutLocationLabel(option.location)) },
+                                        onClick = {
+                                            selectedLocation = option
+                                            locationMenuExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(Modifier.height(12.dp))
 
                         OutlinedTextField(
                             value = durationStr,
-                            onValueChange = { durationStr = it },
-                            label = { Text(stringResource(R.string.workout_duration_label)) }
+                            onValueChange = { durationStr = it.filter(Char::isDigit).take(3) },
+                            label = { Text(stringResource(R.string.workout_duration_label)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            isError = (durationStr.isNotEmpty() || attemptedSave) && durationInvalid,
+                            supportingText = {
+                                if ((durationStr.isNotEmpty() || attemptedSave) && durationInvalid) {
+                                    Text(stringResource(R.string.workout_duration_range_error))
+                                }
+                            }
                         )
 
                         OutlinedTextField(
                             value = description,
                             onValueChange = { description = it },
-                            label = { Text(stringResource(R.string.workout_description_label)) }
+                            label = { Text(stringResource(R.string.workout_description_label)) },
+                            modifier = Modifier.fillMaxWidth()
                         )
 
                         Spacer(Modifier.height(16.dp))
 
                         Button(
                             modifier = Modifier.fillMaxWidth(),
+                            enabled = !isCatalogLoading && !isSavingWorkout,
                             onClick = {
-                                val workoutTypeId = typeId.toLongOrNull()
-                                val duration = durationStr.toIntOrNull() ?: 0
-                                if (workoutTypeId == null || workoutTypeId <= 0 || duration <= 0) {
+                                attemptedSave = true
+                                val workoutTypeId = selectedType?.id
+                                val workoutDuration = durationStr.toIntOrNull()
+                                if (workoutTypeId == null || workoutDuration == null || workoutDuration !in 5..400) {
                                     Toast.makeText(context, R.string.workout_validation_error, Toast.LENGTH_SHORT).show()
                                     return@Button
                                 }
 
                                 scope.launch {
+                                    isSavingWorkout = true
                                     try {
                                         workoutRepository.createWorkout(
                                             CreateTrainRequest(
                                                 type_id = workoutTypeId,
+                                                location_id = selectedLocation?.id,
                                                 description = description,
                                                 date = "${dateStr}T00:00:00",
-                                                durationInMinutes = duration
+                                                durationInMinutes = workoutDuration
                                             )
                                         )
                                         trains = workoutRepository.getWorkouts()
@@ -225,6 +374,7 @@ fun MainScreen(
                                     } catch (e: Exception) {
                                         Toast.makeText(context, getErrorMessage(context, e), Toast.LENGTH_LONG).show()
                                     } finally {
+                                        isSavingWorkout = false
                                         showDialog = false
                                     }
                                 }
@@ -237,4 +387,23 @@ fun MainScreen(
             }
         )
     }
+}
+
+@Composable
+private fun workoutTypeLabel(type: String): String = when (type.trim().lowercase(Locale.ROOT)) {
+    "strength" -> stringResource(R.string.workout_type_strength)
+    "stretching" -> stringResource(R.string.workout_type_stretching)
+    "jogging" -> stringResource(R.string.workout_type_jogging)
+    "fitness" -> stringResource(R.string.workout_type_fitness)
+    "yoga" -> stringResource(R.string.workout_type_yoga)
+    "cardio" -> stringResource(R.string.workout_type_cardio)
+    else -> type
+}
+
+@Composable
+private fun workoutLocationLabel(location: String): String = when (location.trim().lowercase(Locale.ROOT)) {
+    "home" -> stringResource(R.string.workout_location_home)
+    "gym" -> stringResource(R.string.workout_location_gym)
+    "outside" -> stringResource(R.string.workout_location_outside)
+    else -> location
 }
