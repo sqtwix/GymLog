@@ -41,6 +41,8 @@
     <string name="action_logout">Log out</string>
     <string name="tab_calendar">Calendar</string>
     <string name="tab_analysis">Analysis</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
     <string name="analysis_title">Workout analysis</string>
     <string name="analysis_empty">No data yet</string>
     <string name="action_open_workout">Open workout</string>

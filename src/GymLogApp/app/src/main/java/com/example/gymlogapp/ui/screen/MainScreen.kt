@@ -1,10 +1,15 @@
 package com.example.gymlogapp.ui.screen
 
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.*
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.runtime.*
@@ -30,6 +35,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,10 +59,14 @@ fun MainScreen(
     var isCatalogLoading by remember { mutableStateOf(false) }
     var isSavingWorkout by remember { mutableStateOf(false) }
     var catalogErrorMessage by remember { mutableStateOf("") }
+    var calendarSelectedDate by remember { mutableStateOf<String?>(null) }
 
-    val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-
-    val datePickerState = rememberDatePickerState()
+    val upcomingWorkoutDates = remember(trains) {
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
+        trains.mapNotNull { train ->
+            train.date.take(10).takeIf { it.length == 10 && it > today }
+        }.toSet()
+    }
 
     LaunchedEffect(Unit) {
         try {
@@ -153,23 +163,15 @@ fun MainScreen(
             return@Column
         }
 
-        Card(
+        WorkoutCalendar(
+            selectedDate = calendarSelectedDate,
+            upcomingWorkoutDates = upcomingWorkoutDates,
+            onDateSelected = { calendarSelectedDate = it },
             modifier = Modifier
-                .padding(14.dp)
-                .fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            elevation = CardDefaults.cardElevation(8.dp)
-        ) {
-            DatePicker(
-                modifier = Modifier.height(480.dp),
-                state = datePickerState,
-                showModeToggle = false,
-                colors = DatePickerDefaults.colors(
-                    weekdayContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    subheadContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            )
-        }
+                .padding(top = 12.dp)
+                .padding(horizontal = 14.dp)
+                .fillMaxWidth()
+        )
 
         Spacer(Modifier.height(16.dp))
 
@@ -177,10 +179,9 @@ fun MainScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
+            enabled = calendarSelectedDate != null,
             onClick = {
-                val millis = datePickerState.selectedDateMillis ?: return@Button
-                val date = Date(millis)
-                val dateStr = dateFormat.format(date)
+                val dateStr = calendarSelectedDate ?: return@Button
 
                 selectedDateStr = dateStr
                 currentTrain = trains.find { it.date.startsWith(dateStr) }
@@ -386,6 +387,165 @@ fun MainScreen(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun WorkoutCalendar(
+    selectedDate: String?,
+    upcomingWorkoutDates: Set<String>,
+    onDateSelected: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val locale = Locale.getDefault()
+    val today = Calendar.getInstance(locale)
+    var displayedYear by remember { mutableIntStateOf(today.get(Calendar.YEAR)) }
+    var displayedMonth by remember { mutableIntStateOf(today.get(Calendar.MONTH)) }
+    val firstDayOfWeek = Calendar.getInstance(locale).firstDayOfWeek
+    val todayString = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
+
+    val monthCalendar = Calendar.getInstance(locale).apply {
+        clear()
+        set(displayedYear, displayedMonth, 1)
+    }
+    val monthTitle = SimpleDateFormat("LLLL yyyy", locale).format(monthCalendar.time)
+    val monthDays = monthCalendar.getActualMaximum(Calendar.DAY_OF_MONTH)
+    val leadingDays = (monthCalendar.get(Calendar.DAY_OF_WEEK) - firstDayOfWeek + 7) % 7
+
+    val weekdayLabels = remember(locale, firstDayOfWeek) {
+        val labels = java.text.DateFormatSymbols.getInstance(locale).shortWeekdays
+        (0 until 7).map { offset ->
+            val weekday = (firstDayOfWeek - 1 + offset) % 7 + 1
+            labels[weekday].replaceFirstChar { it.titlecase(locale) }
+        }
+    }
+    val calendarCells = remember(displayedYear, displayedMonth, leadingDays, monthDays) {
+        buildList<Int?> {
+            repeat(leadingDays) { add(null) }
+            addAll((1..monthDays).map { it })
+            while (size % 7 != 0) add(null)
+        }
+    }
+
+    fun moveMonth(amount: Int) {
+        val movedMonth = Calendar.getInstance(locale).apply {
+            clear()
+            set(displayedYear, displayedMonth, 1)
+            add(Calendar.MONTH, amount)
+        }
+        displayedYear = movedMonth.get(Calendar.YEAR)
+        displayedMonth = movedMonth.get(Calendar.MONTH)
+    }
+
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(24.dp),
+        elevation = CardDefaults.cardElevation(8.dp)
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconButton(onClick = { moveMonth(-1) }) {
+                    Icon(
+                        imageVector = Icons.Default.ChevronLeft,
+                        contentDescription = stringResource(R.string.calendar_previous_month)
+                    )
+                }
+                Text(
+                    text = monthTitle.replaceFirstChar { it.titlecase(locale) },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                IconButton(onClick = { moveMonth(1) }) {
+                    Icon(
+                        imageVector = Icons.Default.ChevronRight,
+                        contentDescription = stringResource(R.string.calendar_next_month)
+                    )
+                }
+            }
+
+            Row(modifier = Modifier.fillMaxWidth()) {
+                weekdayLabels.forEach { label ->
+                    Text(
+                        text = label,
+                        modifier = Modifier.weight(1f).height(32.dp),
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            }
+
+            calendarCells.chunked(7).forEach { week ->
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    week.forEach { day ->
+                        if (day == null) {
+                            Spacer(Modifier.weight(1f).height(48.dp).padding(2.dp))
+                        } else {
+                            val date = "%04d-%02d-%02d".format(
+                                Locale.ROOT,
+                                displayedYear,
+                                displayedMonth + 1,
+                                day
+                            )
+                            val isPastDate = date < todayString
+                            val hasUpcomingWorkout = date > todayString && date in upcomingWorkoutDates
+                            val isSelected = date == selectedDate
+                            val dayColor = when {
+                                isSelected -> MaterialTheme.colorScheme.primary
+                                hasUpcomingWorkout -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                                else -> MaterialTheme.colorScheme.surface
+                            }
+                            val textColor = when {
+                                isSelected -> MaterialTheme.colorScheme.onPrimary
+                                isPastDate -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                                hasUpcomingWorkout -> MaterialTheme.colorScheme.primary
+                                else -> MaterialTheme.colorScheme.onSurface
+                            }
+
+                            Surface(
+                                onClick = { onDateSelected(date) },
+                                enabled = !isPastDate,
+                                modifier = Modifier.weight(1f).height(48.dp).padding(2.dp),
+                                shape = CircleShape,
+                                color = dayColor
+                            ) {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = day.toString(),
+                                        color = textColor,
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                    if (hasUpcomingWorkout) {
+                                        Box(
+                                            modifier = Modifier
+                                                .align(Alignment.BottomCenter)
+                                                .padding(bottom = 4.dp)
+                                                .size(4.dp)
+                                                .background(
+                                                    color = if (isSelected) {
+                                                        MaterialTheme.colorScheme.onPrimary
+                                                    } else {
+                                                        MaterialTheme.colorScheme.primary
+                                                    },
+                                                    shape = CircleShape
+                                                )
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+        }
     }
 }
 
