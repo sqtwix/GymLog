@@ -166,7 +166,15 @@ fun MainScreen(
         WorkoutCalendar(
             selectedDate = calendarSelectedDate,
             upcomingWorkoutDates = upcomingWorkoutDates,
-            onDateSelected = { calendarSelectedDate = it },
+            onDateSelected = { date ->
+                calendarSelectedDate = date
+                val workout = trains.find { it.date.startsWith(date) }
+                if (workout != null) {
+                    selectedDateStr = date
+                    currentTrain = workout
+                    showDialog = true
+                }
+            },
             modifier = Modifier
                 .padding(top = 12.dp)
                 .padding(horizontal = 14.dp)
