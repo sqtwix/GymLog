@@ -14,6 +14,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.gymlogapp.repository.AuthRepository
+import com.example.gymlogapp.repository.TipRepository
 import com.example.gymlogapp.repository.WorkoutRepository
 import com.example.gymlogapp.ui.screen.LoginScreen
 import com.example.gymlogapp.ui.screen.RegisterScreen
@@ -35,7 +36,7 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background,
                     contentColor = MaterialTheme.colorScheme.onBackground
                 ) {
-                    GymLogApp(app.authRepository, app.workoutRepository)
+                    GymLogApp(app.authRepository, app.workoutRepository, app.tipRepository)
                 }
             }
         }
@@ -43,7 +44,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun GymLogApp(authRepository: AuthRepository, workoutRepository: WorkoutRepository) {
+fun GymLogApp(
+    authRepository: AuthRepository,
+    workoutRepository: WorkoutRepository,
+    tipRepository: TipRepository
+) {
     val navController = rememberNavController()
 
     NavHost(
@@ -60,7 +65,7 @@ fun GymLogApp(authRepository: AuthRepository, workoutRepository: WorkoutReposito
         }
 
         composable("main") {
-            HomeScreen(navController, authRepository, workoutRepository)
+            HomeScreen(navController, authRepository, workoutRepository, tipRepository)
         }
     }
 }

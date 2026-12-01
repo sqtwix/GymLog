@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material3.*
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.runtime.*
@@ -23,6 +24,7 @@ import androidx.navigation.NavController
 import com.example.gymlogapp.R
 import com.example.gymlogapp.repository.AuthRepository
 import com.example.gymlogapp.repository.WorkoutRepository
+import com.example.gymlogapp.repository.TipRepository
 import com.example.gymlogapp.model.CreateTrainRequest
 import com.example.gymlogapp.model.TrainResponse
 import com.example.gymlogapp.model.WorkoutLocationOption
@@ -42,7 +44,8 @@ import androidx.compose.ui.text.style.TextAlign
 fun MainScreen(
     navController: NavController,
     authRepository: AuthRepository,
-    workoutRepository: WorkoutRepository
+    workoutRepository: WorkoutRepository,
+    tipRepository: TipRepository
 ) {
 
     val context = LocalContext.current
@@ -51,6 +54,7 @@ fun MainScreen(
     var trains by remember { mutableStateOf<List<TrainResponse>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
     var showDialog by remember { mutableStateOf(false) }
+    var showAdviceDialog by remember { mutableStateOf(false) }
     var selectedDateStr by remember { mutableStateOf<String?>(null) }
     var currentTrain by remember { mutableStateOf<TrainResponse?>(null) }
     var workoutTypes by remember { mutableStateOf<List<WorkoutTypeOption>>(emptyList()) }
@@ -144,6 +148,14 @@ fun MainScreen(
                     modifier = Modifier.weight(1f)
                 )
 
+                IconButton(onClick = { showAdviceDialog = true }) {
+                    Icon(
+                        imageVector = Icons.Default.Lightbulb,
+                        contentDescription = stringResource(R.string.advice_title),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
                 OutlinedButton(
                     onClick = {
                         authRepository.logout()
@@ -199,6 +211,13 @@ fun MainScreen(
         ) {
             Text(stringResource(R.string.action_open_workout))
         }
+    }
+
+    if (showAdviceDialog) {
+        AdviceDialog(
+            tipRepository = tipRepository,
+            onDismiss = { showAdviceDialog = false }
+        )
     }
 
     if (showDialog && selectedDateStr != null) {

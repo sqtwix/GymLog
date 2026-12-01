@@ -96,4 +96,8 @@
     <string name="action_close">Close</string>
     <string name="action_delete">Delete</string>
     <string name="action_save">Save</string>
+    <string name="action_retry">Retry</string>
+    <string name="advice_title">Training tip</string>
+    <string name="advice_loading">Loading a tip…</string>
+    <string name="advice_next">Another tip</string>
 </resources>

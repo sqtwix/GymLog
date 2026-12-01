@@ -96,4 +96,8 @@
     <string name="action_close">Закрыть</string>
     <string name="action_delete">Удалить</string>
     <string name="action_save">Сохранить</string>
+    <string name="action_retry">Повторить</string>
+    <string name="advice_title">Совет для тренировки</string>
+    <string name="advice_loading">Загружаем совет…</string>
+    <string name="advice_next">Другой совет</string>
 </resources>

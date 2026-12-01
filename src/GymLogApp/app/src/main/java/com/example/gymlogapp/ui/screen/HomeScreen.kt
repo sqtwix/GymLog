@@ -23,6 +23,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.gymlogapp.R
 import com.example.gymlogapp.repository.AuthRepository
 import com.example.gymlogapp.repository.WorkoutRepository
+import com.example.gymlogapp.repository.TipRepository
 
 private enum class HomeTab(val route: String) {
     Calendar("calendar"),
@@ -33,7 +34,8 @@ private enum class HomeTab(val route: String) {
 fun HomeScreen(
     appNavController: NavHostController,
     authRepository: AuthRepository,
-    workoutRepository: WorkoutRepository
+    workoutRepository: WorkoutRepository,
+    tipRepository: TipRepository
 ) {
     val tabNavController = rememberNavController()
     val backStackEntry by tabNavController.currentBackStackEntryAsState()
@@ -73,7 +75,7 @@ fun HomeScreen(
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(HomeTab.Calendar.route) {
-                MainScreen(appNavController, authRepository, workoutRepository)
+                MainScreen(appNavController, authRepository, workoutRepository, tipRepository)
             }
             composable(HomeTab.Analysis.route) {
                 AnalysisScreen(workoutRepository)

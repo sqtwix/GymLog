@@ -15,6 +15,9 @@ public class Tip {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    @Column(name = "tip")
-    private String tip;
+    @Column(name = "tip_en", length = 500, nullable = false)
+    private String tipEn;
+
+    @Column(name = "tip_ru", length = 500, nullable = false)
+    private String tipRu;
 }
