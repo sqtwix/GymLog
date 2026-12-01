@@ -1,6 +1,9 @@
 package com.example.GymLogCore.services;
 
-import com.example.GymLogCore.domain.*;
+import com.example.GymLogCore.domain.Location;
+import com.example.GymLogCore.domain.Type;
+import com.example.GymLogCore.domain.User;
+import com.example.GymLogCore.domain.Workout;
 import com.example.GymLogCore.dto.CreateWorkoutRequest;
 import com.example.GymLogCore.dto.UpdateWorkoutRequest;
 import com.example.GymLogCore.dto.WorkoutResponse;
@@ -8,15 +11,15 @@ import com.example.GymLogCore.repository.LocationRepository;
 import com.example.GymLogCore.repository.TypeRepository;
 import com.example.GymLogCore.repository.UserRepository;
 import com.example.GymLogCore.repository.WorkoutRepository;
-import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -43,7 +46,7 @@ public class WorkoutService {
     }
 
     @Transactional
-    public Long createWorkout(CreateWorkoutRequest request, long userId){
+    public Long createWorkout(CreateWorkoutRequest request, long userId) {
         validateWorkoutType(request.type_id());
         validateDuration(request.durationInMinutes());
 
@@ -99,22 +102,45 @@ public class WorkoutService {
     }
 
     @Transactional
-    public void deleteWorkout(long workoutId, long userId){
+    public void deleteWorkout(long workoutId, long userId) {
         Workout workout = workoutRepository.findByIdAndUserId(workoutId, userId)
                 .orElseThrow(() -> new RuntimeException("Workout not found"));
 
         workoutRepository.delete(workout);
     }
 
+    @Transactional
+    public WorkoutResponse completeWorkout(Long workoutId, Long userId) {
+        Workout workout = workoutRepository.findByIdAndUserId(workoutId, userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Workout not found"));
+
+        LocalDate today = LocalDate.now(ZoneId.of("Europe/Moscow"));
+
+        if (!workout.getDate().toLocalDate().equals(today)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Only today's workout can be completed"
+            );
+        }
+
+        workout.setCompleted(true);
+
+
+        return mapToResponse(workout);
+    }
+
+
     private WorkoutResponse mapToResponse(Workout w) {
         String locationName = (w.getLocation() != null) ? w.getLocation().getLocation() : null;
 
         return new WorkoutResponse(
+                w.getId(),
                 w.getType().getType(),
                 w.getDescription(),
                 locationName,
                 w.getDate(),
-                w.getDurationMinutes()
+                w.getDurationMinutes(),
+                w.isCompleted()
         );
     }
 

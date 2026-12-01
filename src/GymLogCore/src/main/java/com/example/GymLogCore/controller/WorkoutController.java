@@ -68,4 +68,14 @@ public class WorkoutController {
         workoutService.deleteWorkout(workoutId, userId);
         return ResponseEntity.noContent().build();
     }
+
+    // PATCH /api/workout/{id}/complete
+    // url: host...8080/api/workout/{id}/complete (patch)
+    @PatchMapping("/{id}/complete")
+    public ResponseEntity<WorkoutResponse> completeWorkout(@PathVariable("id") Long workoutId,
+                                                           @AuthenticationPrincipal User user) {
+        Long userId = user.getId();
+        WorkoutResponse response = workoutService.completeWorkout(workoutId, userId);
+        return ResponseEntity.ok(response);
+    }
 }

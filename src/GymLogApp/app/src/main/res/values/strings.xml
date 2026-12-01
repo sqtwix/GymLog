@@ -49,6 +49,10 @@
     <string name="workout_date_title">Workout on %1$s</string>
     <string name="workout_type_detail">Type: %1$s</string>
     <string name="workout_duration_detail">Duration: %1$d min</string>
+    <string name="workout_location_detail">Location: %1$s</string>
+    <string name="action_complete_workout">Mark as completed</string>
+    <string name="workout_completed">Workout marked as completed.</string>
+    <string name="workout_already_completed">Workout completed</string>
     <string name="workout_type_label">Workout type</string>
     <string name="workout_type_placeholder">Choose a type</string>
     <string name="workout_types_empty">No workout types are available.</string>

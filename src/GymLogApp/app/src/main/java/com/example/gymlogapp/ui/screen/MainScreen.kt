@@ -218,6 +218,41 @@ fun MainScreen(
                     Column {
                         Text(stringResource(R.string.workout_type_detail, currentTrain!!.type))
                         Text(stringResource(R.string.workout_duration_detail, currentTrain!!.durationInMinutes))
+                        if (currentTrain!!.location != null) {
+                            Text(stringResource(R.string.workout_location_detail, currentTrain!!.location!!))
+                        }
+                        if (currentTrain!!.description != null) {
+                            Text(currentTrain!!.description!!)
+                        }
+                        val today = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply {
+                            timeZone = TimeZone.getTimeZone("Europe/Moscow")
+                        }.format(Date())
+                        if (currentTrain!!.date.take(10) == today && !currentTrain!!.completed) {
+                            Spacer(Modifier.height(12.dp))
+                            Button(
+                                onClick = {
+                                    val workout = currentTrain ?: return@Button
+                                    scope.launch {
+                                        try {
+                                            val completedWorkout = workoutRepository.completeWorkout(workout.id)
+                                            trains = trains.map { if (it.id == completedWorkout.id) completedWorkout else it }
+                                            currentTrain = completedWorkout
+                                            Toast.makeText(context, context.getString(R.string.workout_completed), Toast.LENGTH_LONG).show()
+                                        } catch (e: CancellationException) {
+                                            throw e
+                                        } catch (e: Exception) {
+                                            Toast.makeText(context, getErrorMessage(context, e), Toast.LENGTH_LONG).show()
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(stringResource(R.string.action_complete_workout))
+                            }
+                        } else if (currentTrain!!.completed) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(stringResource(R.string.workout_already_completed), color = MaterialTheme.colorScheme.primary)
+                        }
                     }
                 } else {
 

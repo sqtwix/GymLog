@@ -32,6 +32,9 @@ public class Workout {
 
     private int durationMinutes;
 
+    @Column(name = "is_completed", nullable = false)
+    private boolean completed;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "location_id")
     private Location location;

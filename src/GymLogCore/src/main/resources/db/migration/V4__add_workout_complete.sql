@@ -1,0 +1,2 @@
+ALTER TABLE workouts
+    ADD COLUMN is_completed BOOLEAN NOT NULL DEFAULT FALSE;

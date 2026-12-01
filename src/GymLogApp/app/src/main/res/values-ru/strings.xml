@@ -49,6 +49,10 @@
     <string name="workout_date_title">Тренировка на %1$s</string>
     <string name="workout_type_detail">Тип: %1$s</string>
     <string name="workout_duration_detail">Длительность: %1$d мин</string>
+    <string name="workout_location_detail">Место: %1$s</string>
+    <string name="action_complete_workout">Отметить как выполненную</string>
+    <string name="workout_completed">Тренировка отмечена как выполненная.</string>
+    <string name="workout_already_completed">Тренировка выполнена</string>
     <string name="workout_type_label">Тип тренировки</string>
     <string name="workout_type_placeholder">Выберите тип</string>
     <string name="workout_types_empty">В базе нет доступных типов тренировок.</string>

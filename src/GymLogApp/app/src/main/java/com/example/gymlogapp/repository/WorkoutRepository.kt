@@ -11,6 +11,7 @@ import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
 import io.ktor.client.request.post
+import io.ktor.client.request.patch
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
@@ -20,6 +21,10 @@ class WorkoutRepository(
     private val tokenStore: TokenStore
 ) {
     suspend fun getWorkouts(): List<TrainResponse> = client.get("api/workout") {
+        authorize()
+    }.body()
+
+    suspend fun completeWorkout(workoutId: Long): TrainResponse = client.patch("api/workout/$workoutId/complete") {
         authorize()
     }.body()
 
