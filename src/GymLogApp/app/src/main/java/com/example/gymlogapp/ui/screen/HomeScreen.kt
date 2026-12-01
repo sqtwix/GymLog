@@ -76,7 +76,7 @@ fun HomeScreen(
                 MainScreen(appNavController, authRepository, workoutRepository)
             }
             composable(HomeTab.Analysis.route) {
-                AnalysisScreen()
+                AnalysisScreen(workoutRepository)
             }
         }
     }

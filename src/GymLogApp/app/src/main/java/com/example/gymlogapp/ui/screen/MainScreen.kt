@@ -97,6 +97,7 @@ fun MainScreen(
             try {
                 workoutTypes = workoutRepository.getWorkoutTypes()
                 workoutLocations = workoutRepository.getWorkoutLocations()
+                    .distinctBy { it.location.trim().lowercase(Locale.ROOT) }
                 areCatalogsLoaded = true
             } catch (e: CancellationException) {
                 throw e
