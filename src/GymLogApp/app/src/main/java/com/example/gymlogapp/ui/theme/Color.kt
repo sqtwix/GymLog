@@ -6,7 +6,8 @@ import androidx.compose.ui.graphics.Color
 val DarkBackground = Color(0xFF121417)
 val DarkSurface = Color(0xFF1E2228)
 val DarkBorder = Color(0xFF2D323B)
-val DarkPrimary = Color(0xFF3EEDC7)
+// User-provided #42D9C0FE is RGBA; Compose Color expects ARGB.
+val DarkPrimary = Color(0xFE42D9C0)
 val DarkSecondary = Color(0xFFB48CFF)
 val DarkTextPrimary = Color(0xFFF1F5F9)
 val DarkTextSecondary = Color(0xFF94A3B8)
