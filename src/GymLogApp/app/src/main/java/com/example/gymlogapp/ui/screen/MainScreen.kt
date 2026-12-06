@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -635,6 +636,7 @@ private fun WorkoutCalendar(
                                 day
                             )
                             val isPastDate = date < todayString
+                            val isToday = date == todayString
                             val hasUpcomingWorkout = date > todayString && date in upcomingWorkoutDates
                             val isSelected = date == selectedDate
                             val dayColor = when {
@@ -654,7 +656,12 @@ private fun WorkoutCalendar(
                                 enabled = !isPastDate,
                                 modifier = Modifier.weight(1f).height(48.dp).padding(2.dp),
                                 shape = CircleShape,
-                                color = dayColor
+                                color = dayColor,
+                                border = if (isToday && !isSelected) {
+                                    BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+                                } else {
+                                    null
+                                }
                             ) {
                                 Box(
                                     modifier = Modifier.fillMaxSize(),
