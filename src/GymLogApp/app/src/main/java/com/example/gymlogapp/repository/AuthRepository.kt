@@ -1,5 +1,6 @@
 package com.example.gymlogapp.repository
 
+import android.util.Base64
 import com.example.gymlogapp.model.LoginRequest
 import com.example.gymlogapp.model.LoginResponse
 import com.example.gymlogapp.model.RegisterRequest
@@ -10,6 +11,11 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import java.nio.charset.StandardCharsets
 
 class AuthRepository(
     private val client: HttpClient,
@@ -49,7 +55,31 @@ class AuthRepository(
 
     fun getUsername(): String? = tokenStore.getUsername()
 
+    fun hasValidToken(): Boolean {
+        val token = tokenStore.getToken()?.takeIf { it.isNotBlank() } ?: return false
+        val expirationSeconds = runCatching {
+            val payload = token.split('.').getOrNull(1) ?: return@runCatching null
+            val payloadBytes = Base64.decode(
+                payload,
+                Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING
+            )
+            Json.parseToJsonElement(String(payloadBytes, StandardCharsets.UTF_8))
+                .jsonObject["exp"]
+                ?.jsonPrimitive
+                ?.longOrNull
+        }.getOrNull()
+
+        val isValid = expirationSeconds != null &&
+            expirationSeconds * 1_000L > System.currentTimeMillis() + TOKEN_EXPIRY_SAFETY_MARGIN_MS
+        if (!isValid) tokenStore.clearToken()
+        return isValid
+    }
+
     fun logout() {
         tokenStore.clearToken()
+    }
+
+    private companion object {
+        const val TOKEN_EXPIRY_SAFETY_MARGIN_MS = 30_000L
     }
 }

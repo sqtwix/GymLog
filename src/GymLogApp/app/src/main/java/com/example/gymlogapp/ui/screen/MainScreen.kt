@@ -103,7 +103,7 @@ fun MainScreen(
         } catch (e: CancellationException) {
             throw e
         } catch (e: ClientRequestException) {
-            if (e.response.status.value == 401 || e.response.status.value == 403) {
+            if (e.response.status.value == 401) {
                 authRepository.logout()
                 navController.navigate("login") {
                     popUpTo("main") { inclusive = true }
@@ -131,7 +131,7 @@ fun MainScreen(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: ClientRequestException) {
-                if (e.response.status.value == 401 || e.response.status.value == 403) {
+                if (e.response.status.value == 401) {
                     authRepository.logout()
                     navController.navigate("login") {
                         popUpTo("main") { inclusive = true }

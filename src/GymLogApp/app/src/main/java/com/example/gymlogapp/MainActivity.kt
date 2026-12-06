@@ -54,7 +54,7 @@ fun GymLogApp(
     NavHost(
         modifier = Modifier.safeDrawingPadding(),
         navController = navController,
-        startDestination = "login"
+        startDestination = if (authRepository.hasValidToken()) "main" else "login"
     ) {
         composable("login") {
             LoginScreen(navController, authRepository)
