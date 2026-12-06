@@ -10,6 +10,7 @@ import io.ktor.client.call.body
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
+import io.ktor.client.request.delete
 import io.ktor.client.request.post
 import io.ktor.client.request.patch
 import io.ktor.client.request.setBody
@@ -27,6 +28,12 @@ class WorkoutRepository(
     suspend fun completeWorkout(workoutId: Long): TrainResponse = client.patch("api/workout/$workoutId/complete") {
         authorize()
     }.body()
+
+    suspend fun deleteWorkout(workoutId: Long) {
+        client.delete("api/workout/$workoutId") {
+            authorize()
+        }
+    }
 
     suspend fun getWorkoutTypes(): List<WorkoutTypeOption> = client.get("api/catalog/types") {
         authorize()

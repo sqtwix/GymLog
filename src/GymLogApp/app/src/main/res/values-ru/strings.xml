@@ -95,9 +95,15 @@
 
     <string name="action_close">Закрыть</string>
     <string name="action_delete">Удалить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="confirm_delete_workout_title">Удалить тренировку?</string>
+    <string name="confirm_delete_workout_message">Вы уверены, что хотите удалить эту тренировку? Это действие нельзя отменить.</string>
     <string name="action_save">Сохранить</string>
     <string name="action_retry">Повторить</string>
     <string name="advice_title">Совет для тренировки</string>
     <string name="advice_loading">Загружаем совет…</string>
     <string name="advice_next">Другой совет</string>
+    <string name="workout_reminder_channel">Напоминания о тренировках</string>
+    <string name="workout_reminder_title">Напоминание GymLog</string>
+    <string name="workout_reminder_body">На сегодня запланирована тренировка.</string>
 </resources>

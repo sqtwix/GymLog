@@ -1,6 +1,11 @@
 package com.example.gymlogapp.ui.screen
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -38,6 +43,8 @@ import java.util.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.core.content.ContextCompat
+import com.example.gymlogapp.notification.WorkoutReminderScheduler
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,10 +57,15 @@ fun MainScreen(
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
 
     var trains by remember { mutableStateOf<List<TrainResponse>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
     var showDialog by remember { mutableStateOf(false) }
+    var showDeleteConfirmation by remember { mutableStateOf(false) }
+    var isDeletingWorkout by remember { mutableStateOf(false) }
     var showAdviceDialog by remember { mutableStateOf(false) }
     var selectedDateStr by remember { mutableStateOf<String?>(null) }
     var currentTrain by remember { mutableStateOf<TrainResponse?>(null) }
@@ -73,8 +85,21 @@ fun MainScreen(
     }
 
     LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    LaunchedEffect(Unit) {
         try {
-            trains = workoutRepository.getWorkouts()
+            val loadedWorkouts = workoutRepository.getWorkouts()
+            trains = loadedWorkouts
+            WorkoutReminderScheduler.schedule(context, loadedWorkouts)
         } catch (e: CancellationException) {
             throw e
         } catch (e: ClientRequestException) {
@@ -225,9 +250,15 @@ fun MainScreen(
         val dateStr = selectedDateStr!!
 
         AlertDialog(
-            onDismissRequest = { showDialog = false },
+            onDismissRequest = { if (!showDeleteConfirmation) showDialog = false },
             title = { Text(stringResource(R.string.workout_date_title, dateStr)) },
-            confirmButton = {},
+            confirmButton = {
+                if (currentTrain != null) {
+                    TextButton(onClick = { showDeleteConfirmation = true }) {
+                        Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) {
                     Text(stringResource(R.string.action_close))
@@ -256,6 +287,7 @@ fun MainScreen(
                                         try {
                                             val completedWorkout = workoutRepository.completeWorkout(workout.id)
                                             trains = trains.map { if (it.id == completedWorkout.id) completedWorkout else it }
+                                            WorkoutReminderScheduler.schedule(context, trains)
                                             currentTrain = completedWorkout
                                             Toast.makeText(context, context.getString(R.string.workout_completed), Toast.LENGTH_LONG).show()
                                         } catch (e: CancellationException) {
@@ -431,7 +463,9 @@ fun MainScreen(
                                                 durationInMinutes = workoutDuration
                                             )
                                         )
-                                        trains = workoutRepository.getWorkouts()
+                                        val updatedWorkouts = workoutRepository.getWorkouts()
+                                        trains = updatedWorkouts
+                                        WorkoutReminderScheduler.schedule(context, updatedWorkouts)
                                         Toast.makeText(context, R.string.workout_saved, Toast.LENGTH_SHORT).show()
                                     } catch (e: CancellationException) {
                                         throw e
@@ -447,6 +481,52 @@ fun MainScreen(
                             Text(stringResource(R.string.action_save))
                         }
                     }
+                }
+            }
+        )
+    }
+
+    if (showDeleteConfirmation) {
+        AlertDialog(
+            onDismissRequest = { if (!isDeletingWorkout) showDeleteConfirmation = false },
+            title = { Text(stringResource(R.string.confirm_delete_workout_title)) },
+            text = { Text(stringResource(R.string.confirm_delete_workout_message)) },
+            confirmButton = {
+                TextButton(
+                    enabled = !isDeletingWorkout,
+                    onClick = {
+                        val workout = currentTrain ?: return@TextButton
+                        scope.launch {
+                            isDeletingWorkout = true
+                            try {
+                                workoutRepository.deleteWorkout(workout.id)
+                                WorkoutReminderScheduler.cancel(context, workout.id)
+                                trains = trains.filterNot { it.id == workout.id }
+                                WorkoutReminderScheduler.schedule(context, trains)
+                                currentTrain = null
+                                showDeleteConfirmation = false
+                                showDialog = false
+                                selectedDateStr = null
+                                Toast.makeText(context, R.string.workout_deleted, Toast.LENGTH_SHORT).show()
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                Toast.makeText(context, getErrorMessage(context, e), Toast.LENGTH_LONG).show()
+                            } finally {
+                                isDeletingWorkout = false
+                            }
+                        }
+                    }
+                ) {
+                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !isDeletingWorkout,
+                    onClick = { showDeleteConfirmation = false }
+                ) {
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
