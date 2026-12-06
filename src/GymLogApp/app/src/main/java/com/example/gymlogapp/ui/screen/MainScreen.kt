@@ -78,10 +78,9 @@ fun MainScreen(
     var catalogErrorMessage by remember { mutableStateOf("") }
     var calendarSelectedDate by remember { mutableStateOf<String?>(null) }
 
-    val upcomingWorkoutDates = remember(trains) {
-        val today = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
+    val workoutDates = remember(trains) {
         trains.mapNotNull { train ->
-            train.date.take(10).takeIf { it.length == 10 && it > today }
+            train.date.take(10).takeIf { it.length == 10 }
         }.toSet()
     }
 
@@ -204,7 +203,7 @@ fun MainScreen(
 
         WorkoutCalendar(
             selectedDate = calendarSelectedDate,
-            upcomingWorkoutDates = upcomingWorkoutDates,
+            workoutDates = workoutDates,
             onDateSelected = { date ->
                 calendarSelectedDate = date
                 val workout = trains.find { it.date.startsWith(date) }
@@ -537,7 +536,7 @@ fun MainScreen(
 @Composable
 private fun WorkoutCalendar(
     selectedDate: String?,
-    upcomingWorkoutDates: Set<String>,
+    workoutDates: Set<String>,
     onDateSelected: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -637,7 +636,8 @@ private fun WorkoutCalendar(
                             )
                             val isPastDate = date < todayString
                             val isToday = date == todayString
-                            val hasUpcomingWorkout = date > todayString && date in upcomingWorkoutDates
+                            val hasWorkout = date in workoutDates
+                            val hasUpcomingWorkout = date > todayString && hasWorkout
                             val isSelected = date == selectedDate
                             val dayColor = when {
                                 isSelected -> MaterialTheme.colorScheme.primary
@@ -672,7 +672,7 @@ private fun WorkoutCalendar(
                                         color = textColor,
                                         style = MaterialTheme.typography.bodyMedium
                                     )
-                                    if (hasUpcomingWorkout) {
+                                    if (hasWorkout) {
                                         Box(
                                             modifier = Modifier
                                                 .align(Alignment.BottomCenter)
