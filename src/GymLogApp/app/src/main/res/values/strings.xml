@@ -103,6 +103,13 @@
     <string name="advice_title">Training tip</string>
     <string name="advice_loading">Loading a tip…</string>
     <string name="advice_next">Another tip</string>
+    <string name="account_menu">Account menu</string>
+    <string name="account_title">Account</string>
+    <string name="account_name">Name</string>
+    <string name="account_birth_date">Date of birth</string>
+    <string name="account_email">Email</string>
+    <string name="account_gender">Gender</string>
+    <string name="account_not_specified">Not specified</string>
     <string name="workout_reminder_channel">Workout reminders</string>
     <string name="workout_reminder_title">GymLog reminder</string>
     <string name="workout_reminder_body">You have a workout scheduled for today.</string>

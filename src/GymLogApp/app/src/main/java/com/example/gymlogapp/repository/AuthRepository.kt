@@ -4,10 +4,14 @@ import android.util.Base64
 import com.example.gymlogapp.model.LoginRequest
 import com.example.gymlogapp.model.LoginResponse
 import com.example.gymlogapp.model.RegisterRequest
+import com.example.gymlogapp.model.UserProfileResponse
 import com.example.gymlogapp.utils.TokenStore
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.post
+import io.ktor.client.request.get
+import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
@@ -55,6 +59,10 @@ class AuthRepository(
 
     fun getUsername(): String? = tokenStore.getUsername()
 
+    suspend fun getCurrentProfile(): UserProfileResponse = client.get("api/auth/me") {
+        authorize()
+    }.body()
+
     fun hasValidToken(): Boolean {
         val token = tokenStore.getToken()?.takeIf { it.isNotBlank() } ?: return false
         val expirationSeconds = runCatching {
@@ -77,6 +85,10 @@ class AuthRepository(
 
     fun logout() {
         tokenStore.clearToken()
+    }
+
+    private fun HttpRequestBuilder.authorize() {
+        tokenStore.getToken()?.takeIf { it.isNotBlank() }?.let { bearerAuth(it) }
     }
 
     private companion object {

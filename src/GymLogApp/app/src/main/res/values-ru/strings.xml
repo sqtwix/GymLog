@@ -103,6 +103,13 @@
     <string name="advice_title">Совет для тренировки</string>
     <string name="advice_loading">Загружаем совет…</string>
     <string name="advice_next">Другой совет</string>
+    <string name="account_menu">Меню аккаунта</string>
+    <string name="account_title">Аккаунт</string>
+    <string name="account_name">Имя</string>
+    <string name="account_birth_date">Дата рождения</string>
+    <string name="account_email">Почта</string>
+    <string name="account_gender">Пол</string>
+    <string name="account_not_specified">Не указано</string>
     <string name="workout_reminder_channel">Напоминания о тренировках</string>
     <string name="workout_reminder_title">Напоминание GymLog</string>
     <string name="workout_reminder_body">На сегодня запланирована тренировка.</string>

@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.runtime.*
@@ -68,6 +69,8 @@ fun MainScreen(
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var isDeletingWorkout by remember { mutableStateOf(false) }
     var showAdviceDialog by remember { mutableStateOf(false) }
+    var accountMenuExpanded by remember { mutableStateOf(false) }
+    var showAccountDialog by remember { mutableStateOf(false) }
     var selectedDateStr by remember { mutableStateOf<String?>(null) }
     var currentTrain by remember { mutableStateOf<TrainResponse?>(null) }
     var workoutTypes by remember { mutableStateOf<List<WorkoutTypeOption>>(emptyList()) }
@@ -191,6 +194,27 @@ fun MainScreen(
                 ) {
                     Text(stringResource(R.string.action_logout))
                 }
+
+                Box {
+                    IconButton(onClick = { accountMenuExpanded = true }) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = stringResource(R.string.account_menu)
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = accountMenuExpanded,
+                        onDismissRequest = { accountMenuExpanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.account_title)) },
+                            onClick = {
+                                accountMenuExpanded = false
+                                showAccountDialog = true
+                            }
+                        )
+                    }
+                }
             }
         }
 
@@ -242,6 +266,13 @@ fun MainScreen(
         AdviceDialog(
             tipRepository = tipRepository,
             onDismiss = { showAdviceDialog = false }
+        )
+    }
+
+    if (showAccountDialog) {
+        AccountDialog(
+            authRepository = authRepository,
+            onDismiss = { showAccountDialog = false }
         )
     }
 
