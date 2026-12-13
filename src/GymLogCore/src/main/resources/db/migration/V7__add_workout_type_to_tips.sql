@@ -10,6 +10,9 @@ ALTER TABLE tips
 CREATE INDEX idx_tips_workout_type_id
     ON tips (workout_type_id);
 
+ALTER TABLE tips
+DROP COLUMN tip_legacy;
+
 -- 1. Переназначить тренировки с повторных типов на тип с минимальным ID
 WITH canonical_types AS (
     SELECT
