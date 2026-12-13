@@ -110,6 +110,7 @@
     <string name="account_email">Почта</string>
     <string name="account_gender">Пол</string>
     <string name="account_not_specified">Не указано</string>
+    <string name="action_back">Назад</string>
     <string name="workout_reminder_channel">Напоминания о тренировках</string>
     <string name="workout_reminder_title">Напоминание GymLog</string>
     <string name="workout_reminder_body">На сегодня запланирована тренировка.</string>

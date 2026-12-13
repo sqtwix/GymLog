@@ -19,6 +19,7 @@ import com.example.gymlogapp.repository.WorkoutRepository
 import com.example.gymlogapp.ui.screen.LoginScreen
 import com.example.gymlogapp.ui.screen.RegisterScreen
 import com.example.gymlogapp.ui.screen.HomeScreen
+import com.example.gymlogapp.ui.screen.AccountScreen
 import com.example.gymlogapp.ui.theme.GymLogAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -66,6 +67,10 @@ fun GymLogApp(
 
         composable("main") {
             HomeScreen(navController, authRepository, workoutRepository, tipRepository)
+        }
+
+        composable("account") {
+            AccountScreen(authRepository, onBack = { navController.popBackStack() })
         }
     }
 }
