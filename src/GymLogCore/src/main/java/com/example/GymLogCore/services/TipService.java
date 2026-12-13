@@ -23,8 +23,8 @@ public class TipService {
     }
 
     @Transactional(readOnly = true)
-    public TipResponse getRandomTip(String language) {
-        Tip tip = tipRepository.getRandomTip()
+    public TipResponse getRandomTip(Long userId, String language) {
+        Tip tip = tipRepository.findRandomTipForUser(userId)
                 .orElseThrow(() -> new RuntimeException("No tips found"));
         return toResponse(tip, language);
     }

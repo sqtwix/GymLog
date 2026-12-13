@@ -20,4 +20,8 @@ public class Tip {
 
     @Column(name = "tip_ru", length = 500, nullable = false)
     private String tipRu;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "workout_type_id")
+    private Type type;
 }
