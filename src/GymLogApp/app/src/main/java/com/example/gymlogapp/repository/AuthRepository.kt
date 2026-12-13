@@ -5,10 +5,12 @@ import com.example.gymlogapp.model.LoginRequest
 import com.example.gymlogapp.model.LoginResponse
 import com.example.gymlogapp.model.RegisterRequest
 import com.example.gymlogapp.model.UserProfileResponse
+import kotlinx.serialization.Serializable
 import com.example.gymlogapp.utils.TokenStore
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.get
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.HttpRequestBuilder
@@ -63,6 +65,13 @@ class AuthRepository(
         authorize()
     }.body()
 
+    suspend fun updateProfile(username: String, birthDate: String, gender: String): UserProfileResponse =
+        client.put("api/auth/me") {
+            authorize()
+            contentType(ContentType.Application.Json)
+            setBody(UpdateProfileRequest(username, birthDate, gender))
+        }.body<UserProfileResponse>().also { tokenStore.saveUsername(it.username) }
+
     fun hasValidToken(): Boolean {
         val token = tokenStore.getToken()?.takeIf { it.isNotBlank() } ?: return false
         val expirationSeconds = runCatching {
@@ -95,3 +104,10 @@ class AuthRepository(
         const val TOKEN_EXPIRY_SAFETY_MARGIN_MS = 30_000L
     }
 }
+
+@Serializable
+private data class UpdateProfileRequest(
+    val username: String,
+    val birthDate: String,
+    val gender: String
+)

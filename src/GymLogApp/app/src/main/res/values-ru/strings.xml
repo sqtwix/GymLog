@@ -111,6 +111,10 @@
     <string name="account_gender">Пол</string>
     <string name="account_not_specified">Не указано</string>
     <string name="action_back">Назад</string>
+    <string name="action_edit">Изменить</string>
+    <string name="account_invalid_name">Введите имя длиной до 255 символов.</string>
+    <string name="account_invalid_birth_date">Введите корректную дату рождения в прошлом (ГГГГ-ММ-ДД).</string>
+    <string name="account_invalid_gender">Выберите пол.</string>
     <string name="workout_reminder_channel">Напоминания о тренировках</string>
     <string name="workout_reminder_title">Напоминание GymLog</string>
     <string name="workout_reminder_body">На сегодня запланирована тренировка.</string>

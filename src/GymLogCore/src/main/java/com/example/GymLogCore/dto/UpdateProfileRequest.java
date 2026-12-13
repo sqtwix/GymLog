@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public record UpdateProfileRequest(
         @NotBlank
@@ -15,7 +15,7 @@ public record UpdateProfileRequest(
 
         @NotNull
         @Past
-        LocalDate birthDate,
+        LocalDateTime birthDate,
 
         @NotNull
         Gender gender
