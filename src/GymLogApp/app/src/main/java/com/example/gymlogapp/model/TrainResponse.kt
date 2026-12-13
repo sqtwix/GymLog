@@ -10,5 +10,6 @@ data class TrainResponse(
     val location: String? = null,
     val date: String,          // "yyyy-MM-dd" или "yyyy-MM-ddTHH:mm:ss"
     val durationInMinutes: Int,
-    val completed: Boolean = false
+    val completed: Boolean = false,
+    val reminderHours: Int = 2
 )

@@ -85,6 +85,10 @@
     <string name="workout_location_outside">Outside</string>
     <string name="workout_duration_label">Duration (5–400 min)</string>
     <string name="workout_duration_range_error">Enter a whole number from 5 to 400.</string>
+    <string name="workout_time_label">Workout time (HH:mm)</string>
+    <string name="workout_time_error">Enter a time from 00:00 to 23:59.</string>
+    <string name="workout_reminder_hours_label">Remind me before (hours)</string>
+    <string name="workout_reminder_hours_error">Enter a whole number from 0 to 168.</string>
     <string name="workout_description_label">Description</string>
     <string name="workout_validation_error">Choose a workout type and enter a whole duration from 5 to 400 minutes.</string>
     <string name="workout_saved">Saved</string>

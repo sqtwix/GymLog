@@ -14,12 +14,12 @@ import java.util.TimeZone
 object WorkoutReminderScheduler {
     fun schedule(context: Context, workouts: List<TrainResponse>) {
         workouts.forEach { workout ->
-            val triggerAt = reminderTimeMillis(workout.date)
+            val triggerAt = reminderTimeMillis(workout.date, workout.reminderHours)
             if (workout.completed || triggerAt == null || triggerAt <= System.currentTimeMillis()) {
                 cancel(context, workout.id)
             } else {
                 preferences(context).edit()
-                    .putString(dateKey(workout.id), workout.date.take(10))
+                    .putString(dateKey(workout.id), "${workout.date}|${workout.reminderHours}")
                     .apply()
                 setAlarm(context, workout.id, triggerAt)
             }
@@ -37,12 +37,16 @@ object WorkoutReminderScheduler {
             .filterKeys { it.startsWith(DATE_KEY_PREFIX) }
             .mapNotNull { (key, value) ->
                 val id = key.removePrefix(DATE_KEY_PREFIX).toLongOrNull()
-                val date = value as? String
-                if (id != null && date != null) id to date else null
+                val data = value as? String
+                if (id != null && data != null) id to data else null
             }
 
-        savedDates.forEach { (workoutId, date) ->
-            val triggerAt = reminderTimeMillis(date)
+        savedDates.forEach { (workoutId, data) ->
+            val parts = data.split('|', limit = 2)
+            val date = parts[0]
+            val hours = parts.getOrNull(1)?.toIntOrNull() ?: 9
+            val triggerAt = if (parts.size == 1) reminderTimeMillis(date, hours, legacyNineAm = true)
+                else reminderTimeMillis(date, hours)
             if (triggerAt == null || triggerAt <= System.currentTimeMillis()) {
                 cancel(context, workoutId)
             } else {
@@ -77,21 +81,21 @@ object WorkoutReminderScheduler {
         )
     }
 
-    private fun reminderTimeMillis(workoutDate: String): Long? {
+    private fun reminderTimeMillis(workoutDate: String, reminderHours: Int, legacyNineAm: Boolean = false): Long? {
         val date = runCatching {
-            SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply {
+            SimpleDateFormat(if (workoutDate.length > 10) "yyyy-MM-dd'T'HH:mm:ss" else "yyyy-MM-dd", Locale.ROOT).apply {
                 isLenient = false
                 timeZone = TimeZone.getDefault()
-            }.parse(workoutDate.take(10))
+            }.parse(if (workoutDate.length > 10) workoutDate.take(19) else workoutDate.take(10))
         }.getOrNull() ?: return null
 
-        return Calendar.getInstance().apply {
+        val workoutMillis = if (workoutDate.length > 10) date.time else Calendar.getInstance().apply {
             time = date
-            set(Calendar.HOUR_OF_DAY, REMINDER_HOUR)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
         }.timeInMillis
+        if (legacyNineAm) return workoutMillis + 9L * 60L * 60L * 1000L
+        return workoutMillis - reminderHours * 60L * 60L * 1000L
     }
 
     private fun preferences(context: Context) = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
@@ -100,5 +104,4 @@ object WorkoutReminderScheduler {
 
     private const val PREFERENCES_NAME = "workout_reminder_dates"
     private const val DATE_KEY_PREFIX = "workout_date_"
-    private const val REMINDER_HOUR = 9
 }

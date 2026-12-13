@@ -8,5 +8,6 @@ data class CreateTrainRequest(
     val location_id: Long? = null,
     val description: String? = null,
     val date: String,
-    val durationInMinutes: Int
+    val durationInMinutes: Int,
+    val reminderHours: Int = 2
 )

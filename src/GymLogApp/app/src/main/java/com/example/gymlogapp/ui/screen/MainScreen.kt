@@ -328,10 +328,15 @@ fun MainScreen(
                     var typeMenuExpanded by remember { mutableStateOf(false) }
                     var locationMenuExpanded by remember { mutableStateOf(false) }
                     var durationStr by remember { mutableStateOf("") }
+                    var timeStr by remember { mutableStateOf("09:00") }
+                    var reminderHoursStr by remember { mutableStateOf("2") }
                     var description by remember { mutableStateOf("") }
                     var attemptedSave by remember { mutableStateOf(false) }
                     val duration = durationStr.toIntOrNull()
                     val durationInvalid = duration == null || duration !in 5..400
+                    val reminderHours = reminderHoursStr.toIntOrNull()
+                    val timeValid = Regex("(?:[01]\\d|2[0-3]):[0-5]\\d").matches(timeStr)
+                    val reminderInvalid = reminderHours == null || reminderHours !in 0..168
 
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                         if (isCatalogLoading) {
@@ -446,6 +451,35 @@ fun MainScreen(
                         )
 
                         OutlinedTextField(
+                            value = timeStr,
+                            onValueChange = { input ->
+                                timeStr = input.filter { it.isDigit() || it == ':' }.take(5)
+                            },
+                            label = { Text(stringResource(R.string.workout_time_label)) },
+                            placeholder = { Text("HH:mm") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+                            isError = attemptedSave && !timeValid,
+                            supportingText = {
+                                if (attemptedSave && !timeValid) Text(stringResource(R.string.workout_time_error))
+                            }
+                        )
+
+                        OutlinedTextField(
+                            value = reminderHoursStr,
+                            onValueChange = { reminderHoursStr = it.filter(Char::isDigit).take(3) },
+                            label = { Text(stringResource(R.string.workout_reminder_hours_label)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            isError = attemptedSave && reminderInvalid,
+                            supportingText = {
+                                if (attemptedSave && reminderInvalid) Text(stringResource(R.string.workout_reminder_hours_error))
+                            }
+                        )
+
+                        OutlinedTextField(
                             value = description,
                             onValueChange = { description = it },
                             label = { Text(stringResource(R.string.workout_description_label)) },
@@ -461,7 +495,8 @@ fun MainScreen(
                                 attemptedSave = true
                                 val workoutTypeId = selectedType?.id
                                 val workoutDuration = durationStr.toIntOrNull()
-                                if (workoutTypeId == null || workoutDuration == null || workoutDuration !in 5..400) {
+                                if (workoutTypeId == null || workoutDuration == null || workoutDuration !in 5..400 ||
+                                    !timeValid || reminderHours == null || reminderHours !in 0..168) {
                                     Toast.makeText(context, R.string.workout_validation_error, Toast.LENGTH_SHORT).show()
                                     return@Button
                                 }
@@ -474,8 +509,9 @@ fun MainScreen(
                                                 type_id = workoutTypeId,
                                                 location_id = selectedLocation?.id,
                                                 description = description,
-                                                date = "${dateStr}T00:00:00",
-                                                durationInMinutes = workoutDuration
+                                                date = "${dateStr}T${timeStr}:00",
+                                                durationInMinutes = workoutDuration,
+                                                reminderHours = reminderHours
                                             )
                                         )
                                         val updatedWorkouts = workoutRepository.getWorkouts()

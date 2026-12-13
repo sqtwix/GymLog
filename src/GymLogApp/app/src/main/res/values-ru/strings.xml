@@ -85,6 +85,10 @@
     <string name="workout_location_outside">На улице</string>
     <string name="workout_duration_label">Длительность (5–400 мин)</string>
     <string name="workout_duration_range_error">Введите целое число от 5 до 400.</string>
+    <string name="workout_time_label">Время тренировки (ЧЧ:ММ)</string>
+    <string name="workout_time_error">Введите время от 00:00 до 23:59.</string>
+    <string name="workout_reminder_hours_label">Напомнить заранее (часов)</string>
+    <string name="workout_reminder_hours_error">Введите целое число от 0 до 168.</string>
     <string name="workout_description_label">Описание</string>
     <string name="workout_validation_error">Выберите тип тренировки и укажите целую длительность от 5 до 400 минут.</string>
     <string name="workout_saved">Сохранено</string>
