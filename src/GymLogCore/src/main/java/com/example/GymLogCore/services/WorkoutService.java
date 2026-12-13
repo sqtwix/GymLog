@@ -62,9 +62,21 @@ public class WorkoutService {
         }
         workout.setLocation(location);
 
+
         workout.setDescription(request.description());
         workout.setDate(request.date());
         workout.setDurationMinutes(request.durationInMinutes());
+
+        int reminderHours = request.reminderHours() == null ? 2 : request.reminderHours();
+
+        if (!isReminderHoursInRange(reminderHours)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Reminder hours must be between 0 and 168"
+            );
+        }
+
+        workout.setReminderHours(reminderHours);
 
         User user = userRepository.findById(userId).orElseThrow(() ->
                 new RuntimeException("User not found"));
@@ -92,6 +104,16 @@ public class WorkoutService {
                     .orElseThrow(() -> new RuntimeException("Location not found"));
         }
         existingWorkout.setLocation(location);
+
+        int reminderHours = request.reminderHours() == null ? 2 : request.reminderHours();
+
+        if (!isReminderHoursInRange(reminderHours)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Reminder hours must be between 0 and 168"
+            );
+        }
+        existingWorkout.setReminderHours(reminderHours);
 
         existingWorkout.setDescription(request.description());
         existingWorkout.setDate(request.date());
@@ -140,7 +162,8 @@ public class WorkoutService {
                 locationName,
                 w.getDate(),
                 w.getDurationMinutes(),
-                w.isCompleted()
+                w.isCompleted(),
+                w.getReminderHours()
         );
     }
 
@@ -157,6 +180,14 @@ public class WorkoutService {
                     "Workout duration must be between 5 and 400 minutes"
             );
         }
+    }
+
+    private boolean isReminderHoursInRange(int hours) {
+        if (hours >= 0 && hours <= 168) {
+            return true;
+        }
+
+        return false;
     }
 }
 

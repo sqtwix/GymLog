@@ -9,6 +9,7 @@ public record WorkoutResponse(
         String location,
         LocalDateTime date,
         int durationInMinutes,
-        boolean completed
+        boolean completed,
+        Integer reminderHours
 ) {
 }

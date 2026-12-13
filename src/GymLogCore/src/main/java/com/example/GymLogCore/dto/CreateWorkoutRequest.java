@@ -7,6 +7,7 @@ public record CreateWorkoutRequest(
         Long location_id,
         String description,
         LocalDateTime date,
-        int durationInMinutes
+        int durationInMinutes,
+        Integer reminderHours
 ) {
 }
